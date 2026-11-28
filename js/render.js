@@ -504,6 +504,8 @@ class Render {
       my = rect.height * 0.5
     const cw = Math.round((rect.width + 2 * mx) * dpr),
       ch = Math.round((rect.height + 2 * my) * dpr)
+    // the main canvas is 0-sized while the map is hidden; drawImage throws on a 0-sized source
+    if (cw === 0 || ch === 0) return
     let layer = Render.edgeLayer
     if (
       !layer ||

@@ -143,7 +143,15 @@ class Reachability {
     if (rname.toLowerCase().includes(q)) return true
     const region = State.graph.regions[rname]
     const locs = (region && region.locations) || []
-    return locs.some((lname) => lname.toLowerCase().includes(q))
+    return locs.some(
+      (lname) =>
+        lname.toLowerCase().includes(q) ||
+        // a shown scouted item whose name matches also surfaces its location
+        (db.showScouts &&
+          State.scoutedItems[lname]?.itemName
+            ?.toLowerCase()
+            .includes(q)),
+    )
   }
 
   // Applies the current search query to both the inventory list and the

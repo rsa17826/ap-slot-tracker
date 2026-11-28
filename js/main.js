@@ -31,7 +31,8 @@ document
   })
 State.els.search.addEventListener("input", () => {
   State.searchQuery = State.els.search.value.trim().toLowerCase()
-  Reachability.applySearchFilter()
+  // node layouts only contain regions that passed the filter, so they must be rebuilt
+  Render.render()
 })
 State.els.search.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") {
@@ -39,7 +40,7 @@ State.els.search.addEventListener("keydown", (ev) => {
     ev.stopPropagation()
     State.els.search.value = ""
     State.searchQuery = ""
-    Reachability.applySearchFilter()
+    Render.render()
     State.els.search.blur()
   } else if (ev.key === "Enter") {
     ev.preventDefault()
