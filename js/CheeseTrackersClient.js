@@ -114,26 +114,20 @@ class CheeseTrackersClient {
    */
   // @ts-ignore
   async request(path, { method = "GET", body, headers } = {}) {
-    // GM_xmlhttpRequest (via the globalrequest wrapper) runs outside the
-    // page's fetch/XHR sandbox, so it isn't subject to CORS the way a normal
-    // fetch() call is — needed since the Cheese Trackers API doesn't send
-    // CORS headers permitting cross-origin browser requests.
     let res
     try {
       // @ts-ignore
-      res = await globalrequest(
+      res = await hostRpc.http_request(
         `${CheeseTrackersClient.BASE}${path}`,
+        method,
         {
-          method,
-          headers: {
-            ...(body ? { "Content-Type": "application/json" } : {}),
-            ...(this.apiKey ?
-              { Authorization: `Bearer ${this.apiKey}` }
-            : {}),
-            ...(headers || {}),
-          },
-          data: body ? JSON.stringify(body) : undefined,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+          ...(this.apiKey ?
+            { Authorization: `Bearer ${this.apiKey}` }
+          : {}),
+          ...(headers || {}),
         },
+        body ? JSON.stringify(body) : null,
       )
     } catch (e) {
       throw new Error(

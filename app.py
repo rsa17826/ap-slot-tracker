@@ -14,6 +14,8 @@ Graph cache:    $XDG_CACHE_HOME/ap-slot-tracker/graphs/<key>.json
 Browser profile (separate from your normal one): $XDG_CONFIG_HOME/ap-slot-tracker/browser
 """
 
+import urllib.request
+import urllib.error
 import atexit
 import functools
 import shutil
@@ -427,6 +429,23 @@ class Api:
     return True
 
   # -- misc ---------------------------------------------------------------------
+  def http_request(self, url, method, headers, data):
+    # CORS-free request for the page; limited to the Cheese Trackers API so this isn't an open proxy
+    if not url.startswith("https://cheesetrackers.theincrediblewheelofchee.se/api/"):
+      raise RuntimeError(f"http_request: url not allowed: {url}")
+
+    req = urllib.request.Request(
+      url,
+      data=data.encode() if data is not None else None,
+      method=method,
+      headers={"User-Agent": "ap-slot-tracker", **headers},
+    )
+    try:
+      with urllib.request.urlopen(req, timeout=30) as r:
+        return {"status": r.status, "text": r.read().decode()}
+    except urllib.error.HTTPError as e:
+      # non-2xx still goes back as a status so the client reports it like before
+      return {"status": e.code, "text": e.read().decode()}
   def notify(self, title, body):
     # desktop notification without needing browser notification permission
     subprocess.run(["notify-send", "--app-name=AP Tracker", title, body], check=True)
